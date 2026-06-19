@@ -1,8 +1,21 @@
 package com.example.roamready
 
 import android.app.Application
+import com.example.roamready.core.common.dispatcher.ApplicationScope
+import com.example.roamready.data.sync.DemoDataInitializer
 import dagger.hilt.android.HiltAndroidApp
+import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 /** Application entry point for the RoamReady dependency graph. */
 @HiltAndroidApp
-class RoamReadyApp : Application()
+class RoamReadyApp : Application() {
+    @Inject lateinit var demoDataInitializer: DemoDataInitializer
+    @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
+
+    override fun onCreate() {
+        super.onCreate()
+        applicationScope.launch { demoDataInitializer.seedIfFirstLaunch() }
+    }
+}

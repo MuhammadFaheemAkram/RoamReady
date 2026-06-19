@@ -4,7 +4,7 @@ RoamReady is a production-inspired, offline-first Android travel guide built as 
 
 ## Project status
 
-Phase 1 is complete: the Android application foundation, Hilt entry points, Material 3 theme, Navigation Compose graph, five-tab bottom navigation, and placeholder feature screens are in place. Data and offline behavior begin in Phase 2.
+Phase 2 is complete: the app foundation now includes Room, DataStore Preferences, fake remote and network sources, cache policy, repository contracts and implementations, demo data, sync metadata, and tested offline-safe local models. State-driven feature UI begins in Phase 3.
 
 ## Why offline-first?
 
@@ -34,8 +34,18 @@ Compose UI <- StateFlow <- ViewModel <- Use case <- Repository <- Room Flow
 - MVVM with clean architecture-inspired layers
 - Hilt dependency injection
 - Navigation Compose
-- Room, DataStore, and WorkManager in later phases
+- Room and DataStore Preferences
+- Fake Retrofit-style API and network monitor abstractions
+- WorkManager in a later phase if background sync adds clear value
 - JUnit, Turbine, and AndroidX test tooling
+
+## Current architecture
+
+Every repository observation comes from Room or DataStore. Refresh operations check the network abstraction, fetch DTOs from `TravelApiService`, map them to entities, and write them inside Room transactions. The fake API never exposes data to a screen.
+
+Saved places and itinerary entries store denormalized snapshots. This deliberate local ownership means a normal cache clear can evict remotely sourced city/place rows without deleting the user's offline data.
+
+Room schema history is exported under `app/schemas` for migration review.
 
 ## Current navigation
 
@@ -43,7 +53,7 @@ The app has five top-level destinations: Explore, Saved, Itinerary, Sync Center,
 
 ## Package direction
 
-Code lives under `com.example.roamready` and grows by responsibility: `core`, `data`, `domain`, `feature`, and `di`. Phase 1 establishes `core/designsystem`, `core/navigation`, and the seven feature packages without prematurely adding empty data abstractions.
+Code lives under `com.example.roamready` and is separated by responsibility: `core` owns shared platform infrastructure, `data` owns DTO mapping and repository implementations, `domain` owns models and contracts, `feature` owns screen entry points, and `di` assembles the runtime graph.
 
 ## Build
 
@@ -52,6 +62,7 @@ Open the project in a current Android Studio version with JDK 11 or newer, then 
 ```bash
 ./gradlew :app:assembleDebug
 ./gradlew :app:testDebugUnitTest
+./gradlew :app:connectedDebugAndroidTest
 ```
 
 ## Roadmap
@@ -63,7 +74,7 @@ Open the project in a current Android Studio version with JDK 11 or newer, then 
 5. Itinerary and Sync Center
 6. Settings, final documentation, and CI
 
-Detailed phase notes live in [`docs/PHASE_1_SUMMARY.md`](docs/PHASE_1_SUMMARY.md).
+Detailed phase notes live in [`docs/PHASE_1_SUMMARY.md`](docs/PHASE_1_SUMMARY.md) and [`docs/PHASE_2_SUMMARY.md`](docs/PHASE_2_SUMMARY.md).
 
 ## License
 
