@@ -15,13 +15,14 @@ fun RoamReadyTextField(
     onValueChange: (String) -> Unit,
     label: String,
     modifier: Modifier = Modifier,
+    testTag: String = "search_field",
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier
             .fillMaxWidth()
-            .semantics { testTag = "city_search" },
+            .semantics { this.testTag = testTag },
         label = { Text(label) },
         leadingIcon = { Text("⌕") },
         trailingIcon = {

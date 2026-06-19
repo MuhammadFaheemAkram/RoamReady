@@ -4,10 +4,12 @@ import com.example.roamready.core.common.time.Clock
 import com.example.roamready.domain.model.CacheStatus
 import com.example.roamready.domain.model.City
 import com.example.roamready.domain.model.Place
+import com.example.roamready.domain.model.PlaceCategory
 import com.example.roamready.domain.model.SyncLog
 import com.example.roamready.domain.model.SyncState
 import com.example.roamready.domain.repository.CityRepository
 import com.example.roamready.domain.repository.PlaceRepository
+import com.example.roamready.domain.repository.SavedPlaceRepository
 import com.example.roamready.domain.repository.SyncRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
@@ -49,6 +51,23 @@ class FakePlaceRepository : PlaceRepository {
     override suspend fun refreshPlaces(cityId: String): Result<Unit> = Result.success(Unit)
 }
 
+class FakeSavedPlaceRepository : SavedPlaceRepository {
+    val places = MutableStateFlow<List<Place>>(emptyList())
+    val savedIds = mutableListOf<String>()
+    val unsavedIds = mutableListOf<String>()
+
+    override fun observeSavedPlaces(): Flow<List<Place>> = places
+
+    override suspend fun savePlace(placeId: String) {
+        savedIds += placeId
+    }
+
+    override suspend fun unsavePlace(placeId: String) {
+        unsavedIds += placeId
+        places.value = places.value.filterNot { it.id == placeId }
+    }
+}
+
 class FakeSyncRepository : SyncRepository {
     val state = MutableStateFlow(syncState())
     val logs = MutableStateFlow<List<SyncLog>>(emptyList())
@@ -74,15 +93,21 @@ fun cachedCity(
     cacheStatus = CacheStatus.FRESH,
 )
 
-fun cachedPlace() = Place(
-    id = "belem-tower",
-    cityId = "lisbon",
-    name = "Belém Tower",
+fun cachedPlace(
+    id: String = "belem-tower",
+    cityId: String = "lisbon",
+    name: String = "Belém Tower",
+    category: PlaceCategory = PlaceCategory.LANDMARK,
+    isSaved: Boolean = false,
+) = Place(
+    id = id,
+    cityId = cityId,
+    name = name,
     description = "Riverside landmark",
-    category = com.example.roamready.domain.model.PlaceCategory.LANDMARK,
+    category = category,
     imageUrl = "",
     rating = 4.6,
-    isSaved = false,
+    isSaved = isSaved,
 )
 
 fun syncState(
