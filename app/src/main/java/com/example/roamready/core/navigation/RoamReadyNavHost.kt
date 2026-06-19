@@ -5,8 +5,8 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.example.roamready.feature.citydetail.CityDetailScreen
-import com.example.roamready.feature.explore.ExploreScreen
+import com.example.roamready.feature.citydetail.CityDetailRoute
+import com.example.roamready.feature.explore.ExploreRoute
 import com.example.roamready.feature.itinerary.ItineraryScreen
 import com.example.roamready.feature.places.PlacesScreen
 import com.example.roamready.feature.saved.SavedScreen
@@ -24,7 +24,7 @@ fun RoamReadyNavHost(
         modifier = modifier,
     ) {
         composable(RoamReadyDestination.Explore.route) {
-            ExploreScreen(
+            ExploreRoute(
                 onOpenCity = { cityId ->
                     navController.navigate(RoamReadyDestination.CityDetail.route(cityId))
                 },
@@ -32,8 +32,7 @@ fun RoamReadyNavHost(
         }
         composable(RoamReadyDestination.CityDetail.route) { backStackEntry ->
             val cityId = backStackEntry.arguments?.getString("cityId").orEmpty()
-            CityDetailScreen(
-                cityId = cityId,
+            CityDetailRoute(
                 onOpenPlaces = {
                     navController.navigate(RoamReadyDestination.Places.route(cityId))
                 },
