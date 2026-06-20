@@ -3,11 +3,14 @@ package com.example.roamready.core.testing
 import com.example.roamready.core.common.time.Clock
 import com.example.roamready.domain.model.CacheStatus
 import com.example.roamready.domain.model.City
+import com.example.roamready.domain.model.Itinerary
+import com.example.roamready.domain.model.ItineraryPlace
 import com.example.roamready.domain.model.Place
 import com.example.roamready.domain.model.PlaceCategory
 import com.example.roamready.domain.model.SyncLog
 import com.example.roamready.domain.model.SyncState
 import com.example.roamready.domain.repository.CityRepository
+import com.example.roamready.domain.repository.ItineraryRepository
 import com.example.roamready.domain.repository.PlaceRepository
 import com.example.roamready.domain.repository.SavedPlaceRepository
 import com.example.roamready.domain.repository.SyncRepository
@@ -71,11 +74,74 @@ class FakeSavedPlaceRepository : SavedPlaceRepository {
 class FakeSyncRepository : SyncRepository {
     val state = MutableStateFlow(syncState())
     val logs = MutableStateFlow<List<SyncLog>>(emptyList())
+    var syncResult: Result<Unit> = Result.success(Unit)
+    var syncCalls = 0
+    var clearCalls = 0
+    var clearFailure: Throwable? = null
 
     override fun observeSyncState(): Flow<SyncState> = state
     override fun observeSyncLogs(): Flow<List<SyncLog>> = logs
-    override suspend fun syncAll(): Result<Unit> = Result.success(Unit)
-    override suspend fun clearCache() = Unit
+    override suspend fun syncAll(): Result<Unit> {
+        syncCalls++
+        return syncResult
+    }
+
+    override suspend fun clearCache() {
+        clearCalls++
+        clearFailure?.let { throw it }
+    }
+}
+
+class FakeItineraryRepository : ItineraryRepository {
+    val itineraries = MutableStateFlow<List<Itinerary>>(emptyList())
+    val placeCatalog = mutableMapOf<String, Place>()
+    val createdIds = mutableListOf<String>()
+    val addedPlaces = mutableListOf<Pair<String, String>>()
+    val removedPlaces = mutableListOf<Pair<String, String>>()
+    val visitedUpdates = mutableListOf<Triple<String, String, Boolean>>()
+
+    override fun observeItineraries(): Flow<List<Itinerary>> = itineraries
+    override fun observeItinerary(itineraryId: String): Flow<Itinerary?> =
+        itineraries.map { values -> values.firstOrNull { it.id == itineraryId } }
+
+    override suspend fun createItinerary(id: String, title: String, cityId: String) {
+        createdIds += id
+        itineraries.value = itineraries.value + Itinerary(id, title, cityId, emptyList())
+    }
+
+    override suspend fun addPlace(itineraryId: String, placeId: String) {
+        addedPlaces += itineraryId to placeId
+        val place = requireNotNull(placeCatalog[placeId])
+        itineraries.value = itineraries.value.map { itinerary ->
+            if (itinerary.id == itineraryId) {
+                itinerary.copy(
+                    places = itinerary.places + ItineraryPlace(place, itinerary.places.size, false),
+                )
+            } else itinerary
+        }
+    }
+
+    override suspend fun removePlace(itineraryId: String, placeId: String) {
+        removedPlaces += itineraryId to placeId
+        itineraries.value = itineraries.value.map { itinerary ->
+            if (itinerary.id == itineraryId) {
+                itinerary.copy(places = itinerary.places.filterNot { it.place.id == placeId })
+            } else itinerary
+        }
+    }
+
+    override suspend fun markVisited(itineraryId: String, placeId: String, isVisited: Boolean) {
+        visitedUpdates += Triple(itineraryId, placeId, isVisited)
+        itineraries.value = itineraries.value.map { itinerary ->
+            if (itinerary.id == itineraryId) {
+                itinerary.copy(
+                    places = itinerary.places.map { item ->
+                        if (item.place.id == placeId) item.copy(isVisited = isVisited) else item
+                    },
+                )
+            } else itinerary
+        }
+    }
 }
 
 fun cachedCity(

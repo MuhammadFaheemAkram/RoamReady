@@ -4,7 +4,7 @@ RoamReady is a production-inspired, offline-first Android travel guide built as 
 
 ## Project status
 
-Phase 4 is complete: Places and Saved Places now add Room-driven place browsing, local search, category filters, refresh, save/remove actions, city grouping, and offline-safe saved snapshots on top of the Explore and City Detail slice.
+Phase 5 is complete: offline itinerary planning and a full Sync Center now sit alongside the Room-driven Explore, City Detail, Places, and Saved flows. Manual sync, cache diagnostics, sync logs, visited tracking, and protected cache clearing are working end to end.
 
 ## Why offline-first?
 
@@ -51,7 +51,7 @@ Room schema history is exported under `app/schemas` for migration review.
 
 The app has five top-level destinations: Explore, Saved, Itinerary, Sync Center, and Settings. `CityDetail/{cityId}` and `Places/{cityId}` are nested detail routes with back navigation.
 
-Explore, City Detail, Places, and Saved are fully state-driven. Remaining destinations intentionally retain phase placeholders until their matching vertical slice is implemented.
+Explore, City Detail, Places, Saved, Itinerary, and Sync Center are fully state-driven. Settings intentionally remains a phase placeholder until its DataStore-backed controls are completed.
 
 ## Package direction
 
@@ -76,7 +76,7 @@ Open the project in a current Android Studio version with JDK 11 or newer, then 
 5. Itinerary and Sync Center
 6. Settings, final documentation, and CI
 
-Detailed phase notes live in [`docs/PHASE_1_SUMMARY.md`](docs/PHASE_1_SUMMARY.md), [`docs/PHASE_2_SUMMARY.md`](docs/PHASE_2_SUMMARY.md), [`docs/PHASE_3_SUMMARY.md`](docs/PHASE_3_SUMMARY.md), and [`docs/PHASE_4_SUMMARY.md`](docs/PHASE_4_SUMMARY.md).
+Detailed phase notes live in [`docs/PHASE_1_SUMMARY.md`](docs/PHASE_1_SUMMARY.md), [`docs/PHASE_2_SUMMARY.md`](docs/PHASE_2_SUMMARY.md), [`docs/PHASE_3_SUMMARY.md`](docs/PHASE_3_SUMMARY.md), [`docs/PHASE_4_SUMMARY.md`](docs/PHASE_4_SUMMARY.md), and [`docs/PHASE_5_SUMMARY.md`](docs/PHASE_5_SUMMARY.md).
 
 ## License
 

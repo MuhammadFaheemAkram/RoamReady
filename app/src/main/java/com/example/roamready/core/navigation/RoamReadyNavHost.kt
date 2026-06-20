@@ -7,11 +7,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.roamready.feature.citydetail.CityDetailRoute
 import com.example.roamready.feature.explore.ExploreRoute
-import com.example.roamready.feature.itinerary.ItineraryScreen
+import com.example.roamready.feature.itinerary.ItineraryRoute
 import com.example.roamready.feature.places.PlacesRoute
 import com.example.roamready.feature.saved.SavedRoute
 import com.example.roamready.feature.settings.SettingsScreen
-import com.example.roamready.feature.synccenter.SyncCenterScreen
+import com.example.roamready.feature.synccenter.SyncCenterRoute
 
 @Composable
 fun RoamReadyNavHost(
@@ -48,8 +48,8 @@ fun RoamReadyNavHost(
                 },
             )
         }
-        composable(RoamReadyDestination.Itinerary.route) { ItineraryScreen() }
-        composable(RoamReadyDestination.SyncCenter.route) { SyncCenterScreen() }
+        composable(RoamReadyDestination.Itinerary.route) { ItineraryRoute() }
+        composable(RoamReadyDestination.SyncCenter.route) { SyncCenterRoute() }
         composable(RoamReadyDestination.Settings.route) { SettingsScreen() }
     }
 }
