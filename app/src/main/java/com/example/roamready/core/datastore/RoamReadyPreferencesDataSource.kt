@@ -63,6 +63,13 @@ class RoamReadyPreferencesDataSource @Inject constructor(
         }
     }
 
+    suspend fun clearSyncMetadata() {
+        dataStore.edit { preferences ->
+            preferences.remove(Keys.LAST_SUCCESSFUL_SYNC)
+            preferences.remove(Keys.LAST_FAILED_SYNC)
+        }
+    }
+
     private suspend fun <T> update(key: Preferences.Key<T>, value: T) {
         dataStore.edit { preferences -> preferences[key] = value }
     }

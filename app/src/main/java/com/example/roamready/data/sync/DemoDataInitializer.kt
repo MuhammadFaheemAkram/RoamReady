@@ -22,13 +22,33 @@ class DemoDataInitializer @Inject constructor(
 ) {
     suspend fun seedIfFirstLaunch() = withContext(ioDispatcher) {
         if (!preferences.settings.first().isFirstLaunch) return@withContext
-        val cachedAt = clock.currentTimeMillis()
-        database.withTransaction {
-            if (database.cityDao().count() == 0) {
-                database.cityDao().upsertCities(DemoTravelData.cities.map { it.toEntity(cachedAt) })
-                database.placeDao().upsertPlaces(DemoTravelData.places.map { it.toEntity(cachedAt) })
-            }
+        if (database.cityDao().count() == 0) {
+            seedCache(clock.currentTimeMillis())
         }
         preferences.setFirstLaunch(false)
+    }
+
+    /** Restores the portfolio demo to a deterministic state while retaining display preferences. */
+    suspend fun resetDemoData() = withContext(ioDispatcher) {
+        val cachedAt = clock.currentTimeMillis()
+        database.withTransaction {
+            database.itineraryDao().deleteAllItineraryPlaces()
+            database.itineraryDao().deleteAllItineraries()
+            database.savedPlaceDao().deleteAll()
+            database.syncDao().deleteLogs()
+            database.placeDao().deleteAll()
+            database.cityDao().deleteAll()
+            database.cityDao().upsertCities(DemoTravelData.cities.map { it.toEntity(cachedAt) })
+            database.placeDao().upsertPlaces(DemoTravelData.places.map { it.toEntity(cachedAt) })
+        }
+        preferences.clearSyncMetadata()
+        preferences.setFirstLaunch(false)
+    }
+
+    private suspend fun seedCache(cachedAt: Long) {
+        database.withTransaction {
+            database.cityDao().upsertCities(DemoTravelData.cities.map { it.toEntity(cachedAt) })
+            database.placeDao().upsertPlaces(DemoTravelData.places.map { it.toEntity(cachedAt) })
+        }
     }
 }

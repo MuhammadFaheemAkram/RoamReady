@@ -10,7 +10,7 @@ import com.example.roamready.feature.explore.ExploreRoute
 import com.example.roamready.feature.itinerary.ItineraryRoute
 import com.example.roamready.feature.places.PlacesRoute
 import com.example.roamready.feature.saved.SavedRoute
-import com.example.roamready.feature.settings.SettingsScreen
+import com.example.roamready.feature.settings.SettingsRoute
 import com.example.roamready.feature.synccenter.SyncCenterRoute
 
 @Composable
@@ -50,6 +50,6 @@ fun RoamReadyNavHost(
         }
         composable(RoamReadyDestination.Itinerary.route) { ItineraryRoute() }
         composable(RoamReadyDestination.SyncCenter.route) { SyncCenterRoute() }
-        composable(RoamReadyDestination.Settings.route) { SettingsScreen() }
+        composable(RoamReadyDestination.Settings.route) { SettingsRoute() }
     }
 }

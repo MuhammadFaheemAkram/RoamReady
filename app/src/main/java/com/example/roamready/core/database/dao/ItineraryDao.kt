@@ -41,4 +41,10 @@ interface ItineraryDao {
 
     @Query("DELETE FROM itinerary_places WHERE itineraryId = :itineraryId")
     suspend fun deleteItineraryPlaces(itineraryId: String)
+
+    @Query("DELETE FROM itinerary_places")
+    suspend fun deleteAllItineraryPlaces()
+
+    @Query("DELETE FROM itineraries")
+    suspend fun deleteAllItineraries()
 }

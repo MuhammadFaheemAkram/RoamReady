@@ -1,83 +1,162 @@
 # RoamReady
 
-RoamReady is a production-inspired, offline-first Android travel guide built as a portfolio and learning project. The finished app will let travelers browse cached cities and places, save destinations, build an itinerary, and understand exactly when their local data was synchronized.
+RoamReady is a production-inspired offline-first Android travel guide. It is a portfolio project for learning modern Android architecture, practicing resilient data flows, and discussing practical offline trade-offs in interviews.
 
-## Project status
+The central rule is simple:
 
-Phase 5 is complete: offline itinerary planning and a full Sync Center now sit alongside the Room-driven Explore, City Detail, Places, and Saved flows. Manual sync, cache diagnostics, sync logs, visited tracking, and protected cache clearing are working end to end.
+> The UI observes Room. The remote API updates Room. The remote API never drives the UI directly.
 
-## Why offline-first?
+## Why offline-first matters
 
-Travel apps are most valuable when connectivity is weak, expensive, or unavailable. RoamReady is designed around Room as the single source of truth: screens will observe database `Flow`s, while remote synchronization writes into Room and never drives the UI directly.
+Travel is exactly when connectivity becomes unreliable, expensive, or unavailable. RoamReady renders cached content immediately, keeps saved places and itineraries usable without a connection, and makes freshness visible instead of hiding it behind a spinner.
 
-```text
-Compose UI <- StateFlow <- ViewModel <- Use case <- Repository <- Room Flow
-                                                        ^
-                                                        |
-                                                Fake API + sync
-```
+## Features
 
-## Planned features
-
-- Cached city and place browsing
-- Search and category filters
-- Saved places and offline itinerary management
-- Explicit fresh, stale, expired, and empty cache states
-- Network monitoring, manual refresh, and sync diagnostics
-- DataStore-backed theme and cache preferences
-- Unit, Flow, Room, ViewModel, and Compose UI tests
+- Browse and search cached cities.
+- View city details, travel tips, and popular places offline.
+- Search and filter places by category.
+- Save denormalized place snapshots for durable offline access.
+- Create itineraries, add or remove saved places, and mark visits offline.
+- Inspect connectivity, cache freshness, counts, timestamps, and sync logs.
+- Manually refresh all remote content through a transactional Room update.
+- Clear replaceable cache while retaining saved places and itineraries.
+- Persist dark mode, dynamic color, auto-sync, and cache expiration settings.
+- Reset the app to deterministic demo data for portfolio walkthroughs.
 
 ## Tech stack
 
-- Kotlin and Coroutines
-- Jetpack Compose with Material 3
-- MVVM with clean architecture-inspired layers
+- Kotlin, Coroutines, Flow, and StateFlow
+- Jetpack Compose and Material 3
+- MVVM with clean architecture-inspired boundaries
 - Hilt dependency injection
+- Room with exported schema history
+- DataStore Preferences
 - Navigation Compose
-- Room and DataStore Preferences
-- Fake Retrofit-style API and network monitor abstractions
-- WorkManager in a later phase if background sync adds clear value
-- JUnit, Turbine, and AndroidX test tooling
+- Fake Retrofit-style API and network-monitor abstractions
+- JUnit, Turbine, Room instrumentation tests, and Compose UI tests
+- GitHub Actions CI
 
-## Current architecture
+## Architecture overview
 
-Every repository observation comes from Room or DataStore. Refresh operations check the network abstraction, fetch DTOs from `TravelApiService`, map them to entities, and write them inside Room transactions. The fake API never exposes data to a screen.
+```text
+Compose screen
+    <- immutable StateFlow
+ViewModel
+    <- Flow / suspend use cases
+Domain use cases
+    <- repository contracts
+Repositories
+    <- Room Flow + DataStore Flow
+Room / DataStore (local truth)
 
-Saved places and itinerary entries store denormalized snapshots. This deliberate local ownership means a normal cache clear can evict remotely sourced city/place rows without deleting the user's offline data.
+Refresh path only:
+Fake Travel API -> DTO -> Entity -> Room transaction -> Room Flow -> UI
+```
 
-Room schema history is exported under `app/schemas` for migration review.
+Feature screens are mostly stateless. They render UI state and send events to ViewModels. Domain code does not depend on Compose, Room, or DataStore, and remote DTOs never cross into UI state.
 
-## Current navigation
+See [Architecture](docs/ARCHITECTURE.md) and [Offline-first design](docs/OFFLINE_FIRST.md) for the deeper walkthrough.
 
-The app has five top-level destinations: Explore, Saved, Itinerary, Sync Center, and Settings. `CityDetail/{cityId}` and `Places/{cityId}` are nested detail routes with back navigation.
+## Offline-first data flow
 
-Explore, City Detail, Places, Saved, Itinerary, and Sync Center are fully state-driven. Settings intentionally remains a phase placeholder until its DataStore-backed controls are completed.
+1. A screen collects a ViewModel `StateFlow` with `collectAsStateWithLifecycle`.
+2. The ViewModel observes a use case.
+3. The repository returns a Room `Flow`, so cached data appears immediately.
+4. Manual refresh or startup auto-sync checks `NetworkMonitor` and calls `TravelApiService`.
+5. DTOs are mapped and written to Room inside a transaction.
+6. Room emits the new rows and the screen updates automatically.
+7. A refresh failure preserves and continues displaying valid cached rows.
 
-## Package direction
+## Package structure
 
-Code lives under `com.example.roamready` and is separated by responsibility: `core` owns shared platform infrastructure, `data` owns DTO mapping and repository implementations, `domain` owns models and contracts, `feature` owns screen entry points, and `di` assembles the runtime graph.
+```text
+com.example.roamready/
+├── core/
+│   ├── common/       # dispatchers and time abstractions
+│   ├── database/     # Room database, entities, and DAOs
+│   ├── datastore/    # preference and sync metadata storage
+│   ├── designsystem/ # theme and reusable Compose components
+│   ├── navigation/   # routes and application shell
+│   └── network/      # fake API, demo data, and network monitor
+├── data/
+│   ├── mapper/       # DTO/entity/domain transformations
+│   ├── repository/   # offline-first repository implementations
+│   └── sync/         # demo seeding and startup sync policy
+├── domain/
+│   ├── model/        # platform-independent business models
+│   ├── repository/   # repository contracts
+│   └── usecase/      # focused observations and mutations
+├── feature/          # screen, UI state, and ViewModel packages
+└── di/               # Hilt modules
+```
 
-## Build
+## Fake API
 
-Open the project in a current Android Studio version with JDK 11 or newer, then run:
+`TravelApiService` looks like a small Retrofit service but is implemented by `FakeTravelApiService`. It serves hardcoded Lisbon, Kyoto, and Cape Town data after an artificial delay. Its error flag is false by default and can be changed for failure demonstrations. Replacing it with Retrofit would not change the UI contract because repositories still write responses to Room first.
+
+## Room cache and local ownership
+
+Cities and places are replaceable remote cache. Saved places and itinerary places are denormalized local snapshots, so normal cache eviction cannot destroy user-owned offline data. Reset Demo Data is intentionally broader and clearly confirms that it will remove user-created demo state.
+
+The Room schema is exported to [`app/schemas`](app/schemas) for review and future migrations. See [Data model](docs/DATA_MODEL.md).
+
+## Sync strategy
+
+- Manual refresh fetches first and replaces cache rows transactionally only after a successful response.
+- Manual “Sync all” downloads all cities and their places, records success or failure timestamps in DataStore, and writes a Room sync log.
+- Startup auto-sync runs only when enabled, online, and the cache is not fresh.
+- Cache clearing removes remote city/place rows but retains saved and itinerary snapshots.
+- WorkManager is not used yet: the fake local service does not justify periodic background work. The extension path is documented with constraints and backoff in [Sync strategy](docs/SYNC_STRATEGY.md).
+
+## Cache policy
+
+The expiration duration is configurable as 6 hours, 24 hours, or 7 days.
+
+| Status | Meaning | UI behavior |
+|---|---|---|
+| Fresh | Age is within expiration | Normal cached presentation |
+| Stale | Age is between 1× and 2× expiration | Content remains visible with a warning |
+| Expired | Age exceeds 2× expiration | Content remains visible with stronger refresh guidance |
+| Empty | No cached rows or timestamp | Empty/loading/error path |
+
+See [Cache policy](docs/CACHE_POLICY.md) for calculation details.
+
+## Build and test
+
+Use a current Android Studio release and JDK 17:
 
 ```bash
 ./gradlew :app:assembleDebug
 ./gradlew :app:testDebugUnitTest
+./gradlew :app:lintDebug
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
+The test suite covers cache calculation, search/filter behavior, settings updates, refresh and sync behavior, Flow emissions, Room CRUD, ViewModel state/effects, and Compose state rendering. See [Testing](docs/TESTING.md).
+
+## Screenshots
+
+Screenshot capture guidance and placeholders are in [Screenshots](docs/SCREENSHOTS.md).
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Offline-first design](docs/OFFLINE_FIRST.md)
+- [Sync strategy](docs/SYNC_STRATEGY.md)
+- [Cache policy](docs/CACHE_POLICY.md)
+- [Testing](docs/TESTING.md)
+- [Data model](docs/DATA_MODEL.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Phase summaries](docs/PHASE_6_SUMMARY.md)
+
 ## Roadmap
 
-1. Foundation
-2. Core data and offline infrastructure
-3. Explore and city details
-4. Places and saved places
-5. Itinerary and Sync Center
-6. Settings, final documentation, and CI
+All six planned implementation phases are complete. Future ideas include WorkManager-backed periodic sync, real Retrofit transport, itinerary reordering, migration tests, accessibility audits, and screenshot regression tests. Details live in [Roadmap](docs/ROADMAP.md).
 
-Detailed phase notes live in [`docs/PHASE_1_SUMMARY.md`](docs/PHASE_1_SUMMARY.md), [`docs/PHASE_2_SUMMARY.md`](docs/PHASE_2_SUMMARY.md), [`docs/PHASE_3_SUMMARY.md`](docs/PHASE_3_SUMMARY.md), [`docs/PHASE_4_SUMMARY.md`](docs/PHASE_4_SUMMARY.md), and [`docs/PHASE_5_SUMMARY.md`](docs/PHASE_5_SUMMARY.md).
+## Contributing
+
+Issues and focused pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), the [Code of Conduct](CODE_OF_CONDUCT.md), and [Security policy](SECURITY.md) first.
 
 ## License
 
-A repository license will be finalized with the Phase 6 open-source documentation bundle.
+RoamReady is available under the [MIT License](LICENSE).

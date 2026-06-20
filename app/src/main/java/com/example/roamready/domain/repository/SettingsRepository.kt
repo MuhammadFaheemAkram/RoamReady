@@ -10,4 +10,5 @@ interface SettingsRepository {
     suspend fun setAutoSync(enabled: Boolean)
     suspend fun setCacheExpiration(expirationMillis: Long)
     suspend fun setFirstLaunch(isFirstLaunch: Boolean)
+    suspend fun resetDemoData()
 }

@@ -2,6 +2,7 @@ package com.example.roamready.core.testing
 
 import com.example.roamready.core.common.time.Clock
 import com.example.roamready.domain.model.CacheStatus
+import com.example.roamready.domain.model.AppSettings
 import com.example.roamready.domain.model.City
 import com.example.roamready.domain.model.Itinerary
 import com.example.roamready.domain.model.ItineraryPlace
@@ -13,6 +14,7 @@ import com.example.roamready.domain.repository.CityRepository
 import com.example.roamready.domain.repository.ItineraryRepository
 import com.example.roamready.domain.repository.PlaceRepository
 import com.example.roamready.domain.repository.SavedPlaceRepository
+import com.example.roamready.domain.repository.SettingsRepository
 import com.example.roamready.domain.repository.SyncRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
@@ -89,6 +91,44 @@ class FakeSyncRepository : SyncRepository {
     override suspend fun clearCache() {
         clearCalls++
         clearFailure?.let { throw it }
+    }
+}
+
+class FakeSettingsRepository : SettingsRepository {
+    val settings = MutableStateFlow(AppSettings(isFirstLaunch = false))
+    var resetCalls = 0
+    var failure: Throwable? = null
+
+    override fun observeSettings(): Flow<AppSettings> = settings
+
+    override suspend fun setDarkMode(enabled: Boolean) = update {
+        it.copy(darkModeEnabled = enabled)
+    }
+
+    override suspend fun setDynamicColor(enabled: Boolean) = update {
+        it.copy(dynamicColorEnabled = enabled)
+    }
+
+    override suspend fun setAutoSync(enabled: Boolean) = update {
+        it.copy(autoSyncEnabled = enabled)
+    }
+
+    override suspend fun setCacheExpiration(expirationMillis: Long) = update {
+        it.copy(cacheExpirationMillis = expirationMillis)
+    }
+
+    override suspend fun setFirstLaunch(isFirstLaunch: Boolean) = update {
+        it.copy(isFirstLaunch = isFirstLaunch)
+    }
+
+    override suspend fun resetDemoData() {
+        failure?.let { throw it }
+        resetCalls++
+    }
+
+    private fun update(transform: (AppSettings) -> AppSettings) {
+        failure?.let { throw it }
+        settings.value = transform(settings.value)
     }
 }
 
