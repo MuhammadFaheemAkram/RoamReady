@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.roamready"
+    namespace = "co.bitfuse.roamready"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -14,7 +14,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.roamready"
+        applicationId = "co.bitfuse.roamready"
         minSdk = 24
         targetSdk = 36
         versionCode = 1

@@ -70,7 +70,7 @@ See [Architecture](docs/ARCHITECTURE.md) and [Offline-first design](docs/OFFLINE
 ## Package structure
 
 ```text
-com.example.roamready/
+co.bitfuse.roamready/
 ├── core/
 │   ├── common/       # dispatchers and time abstractions
 │   ├── database/     # Room database, entities, and DAOs

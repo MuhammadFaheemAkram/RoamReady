@@ -89,7 +89,7 @@ Manual sync
 ## Folder Structure Changes
 
 ```text
-com.example.roamready/
+co.bitfuse.roamready/
 ├── core/designsystem/component/ConfirmationDialog.kt
 ├── domain/usecase/
 │   ├── itinerary/

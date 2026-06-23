@@ -91,7 +91,7 @@ Pull/manual refresh
 ## Folder Structure Changes
 
 ```text
-com.example.roamready/
+co.bitfuse.roamready/
 ├── core/
 │   ├── common/time/RelativeTimeFormatter.kt
 │   └── designsystem/component/

@@ -84,7 +84,7 @@ Save event
 ## Folder Structure Changes
 
 ```text
-com.example.roamready/
+co.bitfuse.roamready/
 ├── core/designsystem/component/
 │   ├── CategoryFilterChips.kt
 │   └── PlaceCard.kt

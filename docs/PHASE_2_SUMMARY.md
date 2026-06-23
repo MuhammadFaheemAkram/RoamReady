@@ -83,7 +83,7 @@ At no point does a remote response directly become UI state.
 ## Folder Structure Changes
 
 ```text
-com.example.roamready/
+co.bitfuse.roamready/
 ├── core/
 │   ├── common/{dispatcher,time}/
 │   ├── database/{dao,entity}/

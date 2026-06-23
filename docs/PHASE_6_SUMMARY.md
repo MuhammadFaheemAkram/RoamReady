@@ -79,7 +79,7 @@ Startup policy
 ## Folder Structure Changes
 
 ```text
-com.example.roamready/
+co.bitfuse.roamready/
 ├── data/sync/StartupSyncCoordinator.kt
 ├── domain/usecase/settings/
 └── feature/settings/{screen,state,viewmodels}

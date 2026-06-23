@@ -66,7 +66,7 @@ Fake API -> Repository sync -> Room
 ## Folder Structure Changes
 
 ```text
-com.example.roamready/
+co.bitfuse.roamready/
 ├── RoamReadyApp.kt
 ├── MainActivity.kt
 ├── core/
